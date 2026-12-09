@@ -1,57 +1,23 @@
-მინი-RAG HR დოკუმენტებზე
+# Mini-RAG over HR Policy Documents
 
-სასწავლო პროექტი (კვირა 3: Embeddings და RAG). სისტემა პასუხობს კითხვებს სამ სინთეზურ HR დოკუმენტზე (შვებულება, ბენეფიტები, დისტანციური მუშაობა) და თუ პასუხი დოკუმენტებში არ არის, ამას აღიარებს.
+Retrieval-Augmented Generation (RAG) prototype built for querying internal HR policy documents (`vacation.txt`, `benefits.txt`, and `remote_work.txt`) using **ChromaDB**, the **Google GenAI SDK (`google-genai`)**, and **Pydantic** structured outputs.
 
-როგორ მუშაობს
-დოკუმენტები: .txt ფაილები იყოფა ფრაგმენტებად (აბზაცი = ერთი ფრაგმენტი).
-ინდექსაცია: ფრაგმენტებისთვის იქმნება embedding-ები (Gemini, RETRIEVAL_DOCUMENT) და ინახება ChromaDB-ში source მეტამონაცემით.
-ძებნა: კითხვა გადადის embedding-ში (RETRIEVAL_QUERY), ბაზიდან მოდის top-3 ფრაგმენტი მსგავსების მაჩვენებლით.
-პასუხი: მოდელი პასუხობს მხოლოდ ამ ფრაგმენტების საფუძველზე და აბრუნებს Pydantic სქემას (found, answer, sources).
-სტრუქტურა
-.
-├── mini_rag.py        # მთავარი სკრიპტი
-├── vacation.txt       # შვებულების პოლიტიკა
-├── benefits.txt       # ბენეფიტების პოლიტიკა
-├── remote_work.txt    # დისტანციური მუშაობის პოლიტიკა
-├── requirements.txt
-└── .gitignore
-გაშვება
-1. ვირტუალური გარემო
+## Overview
 
-Windows (PowerShell):
+The pipeline loads HR policy text files, splits them into paragraphs, embeds them with `gemini-embedding-001`, stores the vectors locally in a persistent ChromaDB collection (`hr_policies`) using cosine distance, retrieves the top-`k` chunks per query, and generates grounded JSON responses via `gemini-2.5-flash` validated against a Pydantic `Answer` schema.
 
-powershell
-python -m venv venv
-venv\Scripts\Activate.ps1
+## Project Structure
 
-macOS / Linux:
+- `mini_rag.py` — End-to-end indexing, retrieval, structured generation, and source validation script
+- `vacation.txt` — Annual leave, accrual, request rules, carryover limits, and sick leave policy
+- `benefits.txt` — Health insurance, dependent coverage, professional development budget, and gym subsidy
+- `remote_work.txt` — Remote work allowance, core hours, equipment/internet compensation, and security rules
+- `requirements.txt` — Python dependencies (`chromadb`, `google-genai`, `pydantic`)
+- `.gitignore` — Excludes local environment, vector storage, cache, and secret files (`.env`, `.venv/`, `data/`, `__pycache__/`)
 
-bash
-python3 -m venv venv
-source venv/bin/activate
-2. დამოკიდებულებები
-bash
-pip install -r requirements.txt
-3. API გასაღები
+## Setup and Usage
 
-Gemini API გასაღები მიიღე Google AI Studio-დან და დააყენე გარემოს ცვლადად (არ ჩაწერო კოდში და არ ატვირთო GitHub-ზე).
-
-Windows (PowerShell):
-
-powershell
-$env:GEMINI_API_KEY = "შენი_გასაღები"
-
-macOS / Linux:
-
-bash
-export GEMINI_API_KEY="შენი_გასაღები"
-4. გაშვება
-bash
-python mini_rag.py
-რას აჩვენებს შედეგი
-
-თითოეული კითხვისთვის: top-3 ფრაგმენტი მსგავსების მაჩვენებლით, მოდელის პასუხი და წყაროები. ბოლოს ცხრილი, სადაც ჩანს, რამდენით განსხვავდება საუკეთესო ფრაგმენტის მსგავსება პასუხიან და უპასუხო კითხვებზე (მეხუთე კითხვა განზრახ უპასუხოა).
-
-შენიშვნა
-
-data/ საქაღალდე (ChromaDB) და venv/ არ ინახება რეპოზიტორიაში. ინდექსი ავტომატურად თავიდან აიგება გაშვებისას.
+1. Create and activate a virtual environment:
+   ```bash
+   python -m venv .venv
+   .\.venv\Scripts\Activate.ps1
